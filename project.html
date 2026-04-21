@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Time Management App</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(120deg, #89f7fe, #66a6ff);
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 30px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 42px;
+  color: #fff;
+}
+
+.menu, .section {
+  background: #fff;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  margin-top: 30px;
+  display: none;
+}
+
+.menu.active, .section.active {
+  display: block;
+}
+
+.btn {
+  width: 100%;
+  padding: 18px;
+  font-size: 20px;
+  margin: 15px 0;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: #4a6cf7;
+  color: white;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background: #2f4de0;
+  transform: scale(1.05);
+}
+
+textarea {
+  width: 100%;
+  padding: 15px;
+  font-size: 18px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  margin: 10px 0;
+}
+
+.task input {
+  margin-right: 10px;
+}
+
+.progress-box {
+  margin-top: 20px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 25px;
+  background: #ddd;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress {
+  height: 100%;
+  width: 0%;
+  background: #4caf50;
+  transition: 0.5s;
+}
+
+.back {
+  background: #999;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>⏰ Time Management App</h1>
+
+  <!-- HOME -->
+  <div class="menu active" id="home">
+    <button class="btn" onclick="show('plan')">📅 Plan My Day</button>
+    <button class="btn" onclick="show('study')">⏳ Study Timer</button>
+    <button class="btn" onclick="show('reflect')">📝 Daily Reflection</button>
+    <button class="btn" onclick="show('progress')">📊 Progress</button>
+  </div>
+
+  <!-- PLAN -->
+  <div class="section" id="plan">
+    <h2>Plan My Day</h2>
+
+    <div class="task"><input type="checkbox" onchange="updateProgress()"> Morning Tasks</div>
+    <div class="task"><input type="checkbox" onchange="updateProgress()"> Afternoon Tasks</div>
+    <div class="task"><input type="checkbox" onchange="updateProgress()"> Evening Tasks</div>
+
+    <button class="btn back" onclick="show('home')">⬅ Back</button>
+  </div>
+
+  <!-- STUDY -->
+  <div class="section" id="study">
+    <h2>Study Timer</h2>
+    <button class="btn" onclick="studyDone()">25 Minutes Focus</button>
+    <button class="btn" onclick="studyDone()">50 Minutes Deep Study</button>
+    <p>Completed Sessions: <b id="sessions">0</b></p>
+    <button class="btn back" onclick="show('home')">⬅ Back</button>
+  </div>
+
+  <!-- REFLECTION -->
+  <div class="section" id="reflect">
+    <h2>Daily Reflection</h2>
+    <textarea id="reflection" placeholder="Write about your day..."></textarea>
+    <button class="btn" onclick="saveReflection()">💾 Save</button>
+    <button class="btn back" onclick="show('home')">⬅ Back</button>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="section" id="progress">
+    <h2>Your Progress</h2>
+    <p id="progressText">0% Completed</p>
+    <div class="progress-box">
+      <div class="progress-bar">
+        <div class="progress" id="progressBar"></div>
+      </div>
+    </div>
+    <button class="btn back" onclick="show('home')">⬅ Back</button>
+  </div>
+
+</div>
+
+<script>
+let completedTasks = JSON.parse(localStorage.getItem("tasks")) || [false,false,false];
+let studySessions = Number(localStorage.getItem("sessions")) || 0;
+
+const checkboxes = document.querySelectorAll(".task input");
+checkboxes.forEach((cb,i)=>cb.checked = completedTasks[i]);
+document.getElementById("sessions").innerText = studySessions;
+
+function show(id) {
+  document.querySelectorAll('.menu, .section')
+    .forEach(div => div.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  updateProgress();
+}
+
+function updateProgress() {
+  let done = 0;
+  checkboxes.forEach((cb,i)=>{
+    completedTasks[i] = cb.checked;
+    if(cb.checked) done++;
+  });
+
+  localStorage.setItem("tasks", JSON.stringify(completedTasks));
+
+  let total = 3 + studySessions;
+  let completed = done + studySessions;
+  let percent = total ? Math.round((completed/total)*100) : 0;
+
+  document.getElementById("progressBar").style.width = percent + "%";
+  document.getElementById("progressText").innerText = percent + "% Completed";
+}
+
+function studyDone() {
+  studySessions++;
+  localStorage.setItem("sessions", studySessions);
+  document.getElementById("sessions").innerText = studySessions;
+  updateProgress();
+}
+
+function saveReflection() {
+  localStorage.setItem("reflection", reflection.value);
+  alert("Reflection Saved!");
+}
+
+reflection.value = localStorage.getItem("reflection") || "";
+updateProgress();
+</script>
+
+</body>
+</html>
